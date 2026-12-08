@@ -6,9 +6,9 @@ Team: Norah Alraddadi (Checkov), Samay Das (KICS), and Abrar Hossain (Trivy).
 
 ## Website
 
-`site-source.zip` preserves the complete prebuilt website under `site/` and its validator under `scripts/`. The archive contains HTML, bundled JavaScript/CSS, recorded evidence, corrected TerraGoat results, and downloadable runner packages. GitHub Actions extracts the archive before validating and publishing the website. This archive layout supports a complete browser upload while preserving directory paths. The website requires no frontend build or external database. The original framework source is not included in this export.
+`site-source.zip` preserves the complete prebuilt website under `site/`, its validator under `scripts/`, and editable React/TypeScript source under `frontend/`. The archive contains HTML, bundled JavaScript/CSS, recorded evidence, corrected TerraGoat results, and downloadable runner packages. GitHub Actions extracts the archive before validating and publishing the website. This archive layout supports a complete browser upload while preserving directory paths. The website requires no frontend build or external database. The included source can rebuild the interface with the pinned dependency lockfile.
 
-The recorded SSH demonstration works in the browser. `site/results.html` presents the corrected three-tool TerraGoat comparison. Live Checkov/KICS/Trivy scans run on the user's own computer using the downloadable Python/Docker runner; GitHub Pages serves static content only.
+The recorded SSH demonstration includes all three scanners: Checkov 3 → 2, KICS 6 → 4, and Trivy 2 → 1 findings. The SSH before/after and TerraGoat datasets support recorded replay, scanner selection, findings filters, category comparisons, and JSON/CSV export in the browser. `site/results.html` presents the corrected three-tool TerraGoat comparison. Live Checkov/KICS/Trivy scans run on the user's own computer using the downloadable Python/Docker runner; GitHub Pages serves static content only.
 
 ## Publish on GitHub Pages
 
@@ -29,7 +29,20 @@ python3 scripts/validate_site.py
 python3 -m http.server 8000 --directory site
 ```
 
-Open `http://localhost:8000`. To update the website, edit the extracted files and replace `site-source.zip` with a ZIP containing the complete `site/` and `scripts/` directories. The static preview supports recorded replay and downloads; it does not provide the scanner API. To run real scans, extract `site/downloads/infralens-local-runner.zip` and follow its README.
+Open `http://localhost:8000`. To update the website, edit the extracted files and replace `site-source.zip` with a ZIP containing the complete `site/`, `scripts/`, and `frontend/` directories. The static preview supports recorded replay and downloads; it does not provide the scanner API. To run real scans, extract `site/downloads/infralens-local-runner.zip` and follow its README.
+
+## Rebuild the interface
+
+After extracting the archive, copy the published assets into the frontend public directory and build:
+
+```bash
+python3 scripts/prepare_frontend.py
+cd frontend
+npm ci
+npm run build
+```
+
+The build writes `frontend/dist/`. Replace `site/` with that output, validate it with `python3 scripts/validate_site.py` from the repository root, then recreate `site-source.zip`. The recorded evidence retains the original raw reports and input snapshots; KICS uses the documented offline reanalysis. Replay does not execute scanners.
 
 ## Corrected saved results
 
